@@ -2,7 +2,7 @@
 <html lang="vi" translate="no" spellcheck="false" writingsuggestions="false">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XElp66Sc28OW2HocZQOII2B5lke8dMM1iYkrHOG1418=' 'sha256-IhOglsB6vyBPCXzv2P7uM9zB3TKSz7/KwDGCPKSTl7U=' 'sha256-xYO9iS+6/4lhB7vyTvmltfviZf6XcOCVQuZEzaNFgUk=' https://apis.google.com https://accounts.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://kpi-phong-ktcn.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XElp66Sc28OW2HocZQOII2B5lke8dMM1iYkrHOG1418=' 'sha256-IhOglsB6vyBPCXzv2P7uM9zB3TKSz7/KwDGCPKSTl7U=' 'sha256-hOXkPxGziJHLH+rv83LTYep1jv9ecazQ+1mYXK6d8ZI=' https://apis.google.com https://accounts.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://kpi-phong-ktcn.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -3946,6 +3946,7 @@ function pageBook(v) {
 function soGon() { const v = webLs("so-gon"); return v ? v === "1" : !camUng() && innerHeight < 900; }   // chưa chọn thì màn thấp dùng chuột xem gọn, còn lại xem đủ
 function statusTag(r) {
   if (r.boCu) return '<span class="st-plain">Không theo dõi tiếp</span>';
+  if (r.quCu) return '<span class="st-plain">Đã xong</span>';   // ngày ghi theo quy ước: không nói nhanh, chậm
   if (r.st === "review") return `<span class="tag accent">Chờ ${r.wf === "cho-pho" ? "Phó phòng" : "Lãnh đạo phòng"} duyệt</span>`;
   if (r.phase === "revise") return `<span class="tag warn">Mở lại để sửa</span>`;
   if (r.st === "ontime" && r.kq && tre(r, r.ht)) return '<span class="st-plain">Xong, trễ do khách quan</span>';
@@ -4772,9 +4773,9 @@ function openDetail(key) {
       <div class="kv">
         <div><span>Người làm</span>${esc(r.person)}</div><div><span>Mã công việc</span>${esc(r.codeRaw)}${(() => { const g0 = (r.log || []).find((e) => e.t === "giao" && e.dm); return g0 ? `<small class="muted" style="display:block">Theo: ${esc(g0.dm)}</small>` : ""; })()}</div>
         <div><span>Lĩnh vực</span>${esc(lvTen(lvOf(r)))}</div><div><span>Ngày giao</span>${fmtD(r.giao) || "—"}</div><div><span>Hạn chót</span>${fmtD(r.han) || "—"}</div>
-        ${r.cu ? `<div><span>Ngày xong</span>${fmtD(r.ht) || "—"}</div>` : `<div><span>Trình</span>${fmtD(r.trinh) || "—"}</div><div><span>Duyệt</span>${r.duyet ? fmtD(r.duyet) : "—"}</div>`}
+        ${r.cu ? `<div><span>Ngày xong</span>${fmtD(r.ht) || "—"}</div>${r.trinh ? `<div><span>Trình</span>${fmtD(r.trinh)}</div>` : ""}${r.bhCu ? `<div><span>Ban hành</span>${esc(r.bhCu)}</div>` : ""}` : `<div><span>Trình</span>${fmtD(r.trinh) || "—"}</div><div><span>Duyệt</span>${r.duyet ? fmtD(r.duyet) : "—"}</div>`}
         <div><span>Quy đổi</span>${phCua(r).length ? `${fN(tongHeso(r))} × ${fN(r.slGiao)} = ${fN(tongQd(r))} điểm, người chủ trì ${fN(r.qd)}` : `${fN(r.heso)} × ${fN(r.slGiao)} = ${fN(r.qd)} điểm`}${hsDong(r, p, seeEv)}</div>${r.vl && vlName(r.vl) ? `<div><span>Thuộc việc lớn</span><button type="button" class="linkish u-link" data-act="vl-open" data-v="${esc(r.vl)}">${esc(vlName(r.vl))}</button></div>` : f.vlt ? `<div><span>Thuộc việc lớn</span>${esc(f.vlt)}</div>` : ""}<div><span>Kết quả</span>${esc(ketQuaChu(r) || "—")}</div>${r.choLd ? `<div><span>Chờ lãnh đạo</span>${fN(r.choLd)} ngày, hạn xét chậm ${fmtD(r.hanT)}</div>` : ""}${r.done && r.slHT != null && !r.moved ? `<div><span>Khối lượng hoàn thành</span>${fN(r.slHT)}/${fN(r.slGiao)}</div>` : ""}${r.nt && seeEv ? `<div><span>Người duyệt</span>${esc(shortName(r.nt.by))}${r.nt.note ? " · " + esc(r.nt.note) : ""}</div>` : ""}
-        ${seeEv && !r.cu ? `<div><span>Số lần chậm / sửa lớn</span>${fN(r.cham)} / ${fN(r.lamlai)}</div>` : ""}${r.phCu ? `<div><span>Phối hợp</span>${esc(r.phCu)}</div>` : ""}${r.ext ? `<div><span>Đang xin gia hạn</span>đến ${esc(r.ext.d)}</div>` : ""}
+        ${seeEv && !r.cu ? `<div><span>Số lần chậm / sửa lớn</span>${fN(r.cham)} / ${fN(r.lamlai)}</div>` : ""}${r.phCu ? `<div><span>Phối hợp</span>${esc(r.phCu)}</div>` : ""}${r.lqCu ? `<div><span>Văn bản liên quan</span>${esc(r.lqCu)}</div>` : ""}${r.quCu ? `<div><span>Ngày ghi theo quy ước</span>${esc(r.quCu)}</div>` : ""}${r.ext ? `<div><span>Đang xin gia hạn</span>đến ${esc(r.ext.d)}</div>` : ""}
       </div>
       ${ncLqHtml(r)}<div class="sub-h" style="padding:0">Dòng thời gian</div>
       <ul class="tl">${ev.map((e) => { const m = evt(e.t); return `<li class="${e.off ? "off" : ""}"><i class="${m[1]}"></i><div><b>${m[0]}</b>${e.off ? ' <span class="tag muted">đã hoàn tác</span>' : ""}<small>${e.day ? fmtD(new Date(e.at)) : fmtAt(e.at)}${e.nhap ? ` (ghi bù, nhập ngày ${fmtDM(new Date(e.nhap))})` : ""}${e.by ? " · " + esc(e.by) : ""}${e.note ? " · " + esc(e.note) : ""}</small></div></li>`; }).join("")}</ul>
@@ -6386,7 +6387,7 @@ document.addEventListener("submit", async (e) => {
    Lãnh đạo phòng yêu cầu 31/12/2026: đủ dữ liệu năm 2026 trong phần mềm, nối với việc năm 2027. Việc đã xong nạp từ tệp bảng theo dõi vào ngăn namcu,
    mỗi người một bản ghi: lãnh đạo phòng đọc cả phòng, chuyên viên chỉ đọc việc của mình (quy tắc máy chủ chặn). Chỉ để xem, không tính KPI, không nhắc thư.
    Việc chưa xong thì vào sổ như việc thường, giữ ngày giao và hạn cũ. Mã việc lấy theo số thứ tự dòng gốc nên nạp lại tệp mới không sinh việc trùng. */
-const NC_O = [["stt", /^(stt|so thu tu|dong goc|so dong)/, "số thứ tự"], ["so", /^so.*(van ban|vb).*den/, "số văn bản đến"], ["ngay", /^ngay.*(van ban|vb).*den/, "ngày văn bản đến"], ["noi", /^(noi gui|co quan gui|don vi gui)/, "nơi gửi"], ["hanTren", /^han.*(cap tren|tren giao)/, "hạn cấp trên giao"], ["khan", /^(do )?khan/, "độ khẩn"], ["lv", /^linh vuc/, "lĩnh vực"], ["ph", /phoi hop/, "người phối hợp"], ["vlt", /viec lon/, "việc lớn"]];
+const NC_O = [["stt", /^(ma doi chieu|stt|so thu tu|dong goc|so dong)/, "mã đối chiếu"], ["so", /^so.*(van ban|vb).*den/, "số văn bản đến"], ["ngay", /^ngay.*(van ban|vb).*den/, "ngày văn bản đến"], ["noi", /^(noi gui|co quan gui|don vi gui)/, "nơi gửi"], ["hanTren", /^han.*(cap tren|tren giao|edocman)/, "hạn cấp trên giao"], ["khan", /^(do )?khan/, "độ khẩn"], ["lv", /^linh vuc/, "lĩnh vực"], ["ph", /phoi hop/, "người phối hợp"], ["vlt", /viec lon/, "việc lớn"], ["qu", /^ngay quy uoc/, "ngày quy ước"], ["tr", /^ngay trinh/, "ngày trình"], ["bh", /^ngay ban hanh/, "ngày ban hành"], ["lq", /^van ban lien quan/, "văn bản liên quan"]];
 const NC_COT = 14, NC_CO = 850000;   // 14 cột A–N như bảng theo dõi; cỡ tối đa một bản ghi trên máy chủ
 const ncKhoa = (nam, stt) => `cu-${nam}-${stt}`, ncMat = (t) => /(^|[\s(])(TUYỆT MẬT|TỐI MẬT|MẬT)(?=$|[\s.,;:)])/.test(t.replace(/(BÍ|BẢO) MẬT/g, ""));
 /* ---------- Ghép vào sổ khi dựng trang ---------- */
@@ -6394,7 +6395,7 @@ function ncDong(co) {   // các dòng việc cũ, đúng khuôn S.rows; co: mã 
   const out = [], vl = {}; vlList().forEach((x) => (vl[norm(x.ten)] = x.id));
   (WEB.namCu ? WEB.namCu() : []).forEach((g) => g.ds.forEach((d) => {
     const key = ncKhoa(g.nam, d.k); if (co.has(key)) return; const cols = Array.from({ length: NC }, (_, i) => (d.c[i] == null ? "" : String(d.c[i]))); const f = docPhieu(cols[25]); if (f.vlt && vl[norm(f.vlt)]) cols[23] = vl[norm(f.vlt)];
-    const r = rowFrom({ key, cols, rowNum: null, origin: "cu", edited: false }); r.cu = g.nam; r.phCu = d.ph || ""; r.noKpi = true; r.kyCu = { y: r.kyY, q: r.kyQ }; r.kyY = r.kyQ = null;
+    const r = rowFrom({ key, cols, rowNum: null, origin: "cu", edited: false }); r.cu = g.nam; r.phCu = d.ph || ""; r.quCu = d.qu || ""; r.bhCu = d.bh || ""; r.lqCu = d.lq || ""; r.noKpi = true; r.kyCu = { y: r.kyY, q: r.kyQ }; r.kyY = r.kyQ = null;
     if (!r.done) { r.done = true; r.moved = "khong"; r.movedTo = ""; r.st = "moved"; r.late = false; r.boCu = true; } r.phase = ""; out.push(r);
   }));
   return out;
@@ -6421,20 +6422,20 @@ function ncTiep(key) {   // giao việc nối tiếp: mở phiếu Giao việc �
 function ncDoc(txt) {   // {nam, ds: việc cũ, mo: việc chưa xong, loi, mat, la: cột không nạp, tong}
   txt = String(txt || "").replace(/^\uFEFF/, ""); const d1 = txt.split("\n")[0], dem = (c) => d1.split(c).length, tach = [",", ";", "\t"].sort((a, b) => dem(b) - dem(a))[0], R = parseTSV(txt, tach); const o = { nam: 0, ds: [], mo: [], loi: [], mat: 0, la: [], tong: 0, cot: [] };
   if (!R.length || parseDate(R[0][0]) || !/ngay giao/.test(norm(R[0][0])) || !/nguoi/.test(norm(R[0][1]))) return Object.assign(o, { sai: "Dòng đầu tệp phải là tên cột, bắt đầu bằng Ngày giao, Người thực hiện." });
-  const cot = {}; R[0].slice(NC_COT).forEach((h, i) => { const t = norm(h).replace(/\s+/g, " ").trim(), x = NC_O.find((y) => y[1].test(t) && cot[y[0]] == null); if (x) { cot[x[0]] = i + NC_COT; o.cot.push(x[2]); } else if (t) o.la.push(h.trim()); });
+  const cot = {}; R[0].slice(NC_COT).forEach((h, i) => { const t = norm(h).replace(/\s+/g, " ").trim(), x = NC_O.find((y) => y[1].test(t) && (cot[y[0]] == null || /^ma doi chieu/.test(t))); if (x) { if (cot[x[0]] != null) o.cot.pop(); cot[x[0]] = i + NC_COT; o.cot.push(x[2]); } else if (t) o.la.push(h.trim()); });
   const ten = {}; allUserNames().forEach((n) => (ten[norm(n).replace(/\s+/g, " ").trim()] = n)); const co = new Set(), nam = {}, tam = [], lam = pickAllowed();
   R.slice(1).forEach((r, i) => {
     const x = Array.from({ length: Math.max(NC_COT, r.length) }, (_, j) => String(r[j] == null ? "" : r[j]).trim()), l = (k) => (cot[k] == null ? "" : x[cot[k]]); o.tong++; const n = l("stt").replace(/[^\w-]/g, "") || String(i + 1), giao = parseDate(x[0]), loi = (v) => o.loi.push({ n, v });
-    if (ncMat(x.join(" | "))) { o.mat++; return; } if (!giao) return loi("không đọc được ngày giao"); if (!x[1]) return loi("thiếu người thực hiện"); if (!x[3]) return loi("thiếu tên nhiệm vụ"); if (co.has(n)) return loi("trùng số thứ tự"); co.add(n);
+    if (ncMat(x.join(" | "))) { o.mat++; return; } if (!giao) return loi("không đọc được ngày giao"); if (!x[1]) return loi("thiếu người thực hiện"); if (!x[3]) return loi("thiếu tên nhiệm vụ"); if (co.has(n)) return loi("trùng mã đối chiếu"); co.add(n);
     const m = x[2].match(CODE_RE), cat = S.catalog.find((c) => c.code === x[2]) || (m && S.catMap[codeNo(m[1])]) || null, han = parseDate(x[4]), ht = parseDate(x[9]), xong = !!ht || /^(hoan thanh|da xong)/.test(norm(x[10])), hs = num(x[5]) ?? (cat ? cat.heso || 0 : 0), sl = num(x[6]) || 1, ai = ten[norm(x[1]).replace(/\s+/g, " ").trim()] || x[1];
     const khan = KHAN_THU.find((k) => k && norm(KHAN[k]) === norm(l("khan")).replace("hoa toc", "hoa toc")) || "", lv = lvDung().find((y) => y.id === l("lv") || norm(y.ten) === norm(l("lv"))), cat1 = (s, k) => s.replace(/\s+/g, " ").slice(0, PHIEU_O[k]);
     const f = Object.assign({}, PHIEU_0, { so: cat1(l("so"), "so"), ngay: toISO(parseDate(l("ngay"))), noi: cat1(l("noi"), "noi"), hanTren: toISO(parseDate(l("hanTren"))), khan, lv: lv ? lv.id : "", vlt: cat1(l("vlt"), "vlt") });
-    const c = [fmtD(giao), ai, cat ? cat.code : x[2], x[3].replace(/\s+/g, " ").slice(0, 1000), han ? fmtD(han) : "", String(hs), String(sl), String(tron3(hs * sl)), x[8].replace(/\s+/g, " ").slice(0, 500), ht ? fmtD(ht) : "", xong ? (ht && han ? (ht > han ? "Hoàn thành chậm" : "Hoàn thành đúng hạn") : /cham|tre/.test(norm(x[10])) ? "Hoàn thành chậm" : "Hoàn thành đúng hạn") : "Đang thực hiện", xong ? x[11] || String(sl) : "", "0", "0", "", "tp"]; while (c.length < NC) c.push(""); c[25] = ghiPhieu(f);
-    nam[giao.getFullYear()] = (nam[giao.getFullYear()] || 0) + 1; const v = { k: n, c, ph: l("ph").replace(/\s+/g, " ").slice(0, 200) }; tam.push(v); if (!xong) { v.mo = true; v.vi = !cat ? "mã công việc không có trong danh mục" : !han ? "chưa có hạn" : !lam.includes(ai) ? "người làm không có trong danh sách giao việc" : ""; }
+    const c = [fmtD(giao), ai, cat ? cat.code : x[2], x[3].replace(/\s+/g, " ").slice(0, 1000), han ? fmtD(han) : "", String(hs), String(sl), String(tron3(hs * sl)), x[8].replace(/\s+/g, " ").slice(0, 500), ht ? fmtD(ht) : "", xong ? (ht && han ? (ht > han ? "Hoàn thành chậm" : "Hoàn thành đúng hạn") : /cham|tre/.test(norm(x[10])) ? "Hoàn thành chậm" : "Hoàn thành đúng hạn") : "Đang thực hiện", xong ? x[11] || String(sl) : "", "0", "0", "", "tp"]; while (c.length < NC) c.push(""); c[19] = fmtD(parseDate(l("tr"))) || ""; c[25] = ghiPhieu(f);
+    nam[giao.getFullYear()] = (nam[giao.getFullYear()] || 0) + 1; const v = { k: n, c, ph: l("ph").replace(/\s+/g, " ").slice(0, 200), qu: l("qu").replace(/\s+/g, " ").slice(0, 120), bh: fmtD(parseDate(l("bh"))) || "", lq: l("lq").replace(/\s+/g, " ").slice(0, 300) }; tam.push(v); if (!xong) { v.mo = true; v.vi = !cat ? "mã công việc không có trong danh mục" : !han ? "chưa có hạn" : !lam.includes(ai) ? "người làm không có trong danh sách giao việc" : ""; }
   });
   o.nam = +Object.keys(nam).sort((a, b) => nam[b] - nam[a])[0] || 0; const so = new Set(S.rows.filter((r) => !r.cu).map((r) => r.key)); tam.forEach((v) => { if (v.mo && so.has(ncKhoa(o.nam, v.k))) return; (v.mo ? o.mo : o.ds).push(v); }); return o;
 }
-const ncGon = (v) => { let n = v.c.length; while (n && !v.c[n - 1]) n--; const x = { k: v.k, c: v.c.slice(0, n) }; if (v.ph) x.ph = v.ph; return x; };
+const ncGon = (v) => { let n = v.c.length; while (n && !v.c[n - 1]) n--; const x = { k: v.k, c: v.c.slice(0, n) }; if (v.ph) x.ph = v.ph; ["qu", "bh", "lq"].forEach((k) => { if (v[k]) x[k] = v[k]; }); return x; };
 /* ---------- Hộp nạp ---------- */
 let ncO = null, ncBan = false;
 function ncMo() {
