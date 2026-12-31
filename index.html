@@ -2,7 +2,7 @@
 <html lang="vi" translate="no" spellcheck="false" writingsuggestions="false">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XElp66Sc28OW2HocZQOII2B5lke8dMM1iYkrHOG1418=' 'sha256-YIDnubjSLtccJ23l4AYYVGlT8n3XwRWLoyYDE7OWSlI=' 'sha256-CcPfG7/s1ZNKnaeGXrMqhOg0yJ/CP0Jzq9LbJIR92ec=' https://apis.google.com https://accounts.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://kpi-phong-ktcn.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XElp66Sc28OW2HocZQOII2B5lke8dMM1iYkrHOG1418=' 'sha256-YIDnubjSLtccJ23l4AYYVGlT8n3XwRWLoyYDE7OWSlI=' 'sha256-Rl1KiZN+j5355cO8S7o7F9g9Tmhvx9UHjdAI4kXTmJg=' https://apis.google.com https://accounts.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://kpi-phong-ktcn.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -3457,6 +3457,7 @@ function filtered(except = [], src) {
     (except.includes("person") || !f.person || r.person === f.person) &&
     (except.includes("cd") || !f.cd || (f.cd === "__tp" ? !r.chiDao : r.chiDao === f.cd)) &&
     (except.includes("group") || !f.group || r.group === f.group) &&
+    (except.includes("lv") || !f.lv || lvOf(r) === f.lv) &&
     (except.includes("status") || matchStatus(r, f.status)) &&
     (except.includes("day") || !f.day || (r.han && toISO(r.han) === f.day)) &&
     (except.includes("vl") || !f.vl || r.vl === f.vl) &&
@@ -3479,7 +3480,7 @@ function summarize(rows, ca) {   // việc nhiều người cùng làm đếm m�
 const NGHI_LE = ["2026-01-01", "2026-04-30", "2026-05-01", "2026-09-02", "2027-01-01", "2027-02-04", "2027-02-05", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-02-10", "2027-04-16", "2027-04-30", "2027-05-01", "2027-05-03", "2027-09-02", "2027-09-03", "2027-11-24"];
 function defaultSettings() {   // seedV: phiên bản khuôn thiết lập, để nâng cấp dữ liệu đã lưu khi khuôn đổi
   return {
-    users: {}, extraUsers: [], delegation: null, codes: {}, newCodes: [], hsCu: {}, lap: [], notes: {}, catVer: "",
+    users: {}, extraUsers: [], delegation: null, codes: {}, newCodes: [], hsCu: {}, lap: [], lv: [], notes: {}, catVer: "",
     rules: { effective: "", penalty: 25, r1: true, r2: true, r3: true, r4: true, closeDay: 10, loadBand: 20, luiHan: 2, xinViec: false, hsTran: true },
     leave: { quota: 12, notice: 1, types: { phep: true, congTac: true, hoc: true }, holidays: NGHI_LE.slice() },
     mail: {
@@ -3598,7 +3599,7 @@ const NAV = {
   staff: [["can-lam", "Cần làm", "clock"], ["cho-duyet", "Chờ duyệt", "send"], ["ket-qua", "Kết quả", "award"], ["so-nhiem-vu", "Sổ nhiệm vụ", "file"], ["nghi-phep", "Nghỉ phép", "calendar"], ["tai-khoan", "Tài khoản", "user"]]
 };
 const SHORT = { "Nghỉ phép, công tác": "Nghỉ phép", "Việc tôi phụ trách": "Việc của tôi", "Sổ nhiệm vụ": "Sổ việc", "KPI và đánh giá": "KPI", "Việc tôi chỉ đạo": "Chỉ đạo", "Cán bộ liên quan": "Cán bộ", "KPI tham khảo": "KPI", "KPI của tôi": "KPI" };
-const SETTINGS = [["nguoi-dung", "Người dùng"], ["vai-tro", "Ủy quyền và hướng dẫn"], ["danh-muc", "Danh mục công việc"], ["quy-tac", "Quy tắc tính điểm"], ["nghi-phep", "Nghỉ phép, công tác"], ["thu-nhac", "Thư nhắc việc"], ["du-lieu", "Dữ liệu và nhật ký"]];
+const SETTINGS = [["nguoi-dung", "Người dùng"], ["vai-tro", "Ủy quyền và hướng dẫn"], ["danh-muc", "Danh mục công việc"], ["linh-vuc", "Lĩnh vực"], ["quy-tac", "Quy tắc tính điểm"], ["nghi-phep", "Nghỉ phép, công tác"], ["thu-nhac", "Thư nhắc việc"], ["du-lieu", "Dữ liệu và nhật ký"]];
 function navFor(p) {   // Phó phòng, chuyên viên tham gia ít nhất một việc lớn thì có thêm mục Việc lớn
   const n = NAV[p.kind]; return p.kind === "lead" || !vlList().length ? n : [n[0], NAV.lead[1]].concat(n.slice(1));
 }
@@ -3916,8 +3917,8 @@ function pageBook(v) {
   const p = perm(); const f = S.f;
   const stL = (STATUS_OPTS.find((x) => x[0] === f.status) || [0, ""])[1];
   const pdL = { all: "Mọi thời gian", d7: "7 ngày gần nhất", d30: "30 ngày gần nhất", q1: "Giao trong quý 1", q2: "Giao trong quý 2", q3: "Giao trong quý 3", q4: "Giao trong quý 4" }[f.period] || "";
-  const act = [["person", f.person, "Cán bộ: " + f.person], ["cd", f.cd, "Chỉ đạo: " + (f.cd === "__tp" ? "Lãnh đạo phòng giao trực tiếp" : f.cd)], ["group", f.group, "Nhóm: " + f.group], ["status", f.status !== "all" ? f.status : "", "Trạng thái: " + stL], ["day", f.day, "Hạn: " + fmtD(parseDate(f.day))], ["vl", f.vl, "Việc lớn: " + vlName(f.vl)], ["period", f.period !== "year" ? f.period : "", "Kỳ: " + pdL], ["hs", f.hs, "Hệ số khác danh mục"]].filter((x) => x[1]);
-  const moreN = [f.cd, f.group, f.period !== "year" ? f.period : "", f.hs].filter(Boolean).length;
+  const act = [["person", f.person, "Cán bộ: " + f.person], ["cd", f.cd, "Chỉ đạo: " + (f.cd === "__tp" ? "Lãnh đạo phòng giao trực tiếp" : f.cd)], ["group", f.group, "Nhóm: " + f.group], ["lv", f.lv, "Lĩnh vực: " + lvTen(f.lv)], ["status", f.status !== "all" ? f.status : "", "Trạng thái: " + stL], ["day", f.day, "Hạn: " + fmtD(parseDate(f.day))], ["vl", f.vl, "Việc lớn: " + vlName(f.vl)], ["period", f.period !== "year" ? f.period : "", "Kỳ: " + pdL], ["hs", f.hs, "Hệ số khác danh mục"]].filter((x) => x[1]);
+  const moreN = [f.cd, f.group, f.lv, f.period !== "year" ? f.period : "", f.hs].filter(Boolean).length;
   const more = !!(S.moreF || (moreN && !gvHep()));   // màn hẹp: bộ lọc đang dùng đã hiện thành nhãn, không cần mở cả khối
   v.innerHTML = `<section class="panel"><div class="fbar fb-so ${S.moreF ? "mo" : ""}">
       <div class="search">${ic("search")}<input type="search" id="q" value="${esc(f.q)}" placeholder="Tìm tên nhiệm vụ, số văn bản, người làm…" aria-label="Tìm nhiệm vụ"></div>
@@ -3930,6 +3931,7 @@ function pageBook(v) {
       <div class="more-f" ${more ? "" : "hidden"}>
       ${deputies().length ? `<select id="f-cd" aria-label="Người chỉ đạo"><option value="">Mọi người chỉ đạo</option><option value="__tp" ${f.cd === "__tp" ? "selected" : ""}>Lãnh đạo phòng giao trực tiếp</option>${deputies().map((n) => `<option ${n === f.cd ? "selected" : ""}>${esc(n)} chỉ đạo</option>`).join("")}</select>` : ""}
       <select id="f-group" aria-label="Nhóm nhiệm vụ"><option value="">Mọi nhóm</option>${S.groups.map((g) => `<option ${g === f.group ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
+      <select id="f-lv" aria-label="Lĩnh vực"><option value="">Mọi lĩnh vực</option>${lvDung().map((x) => `<option value="${esc(x.id)}" ${x.id === f.lv ? "selected" : ""}>${esc(x.ten)}</option>`).join("")}</select>
       <select id="f-period" aria-label="Kỳ thời gian">${periodOpts(f)}</select>${yearSelect("f-year")}<select id="f-hs" aria-label="Hệ số"><option value="">Mọi hệ số</option><option value="1" ${f.hs ? "selected" : ""}>Hệ số khác danh mục</option></select></div>
     </div>${act.length ? `<div class="f-chips"><span class="muted small">Đang lọc:</span>${act.map(([k, , l]) => `<button type="button" class="f-chip" data-act="clear-f" data-v="${k}" aria-label="Bỏ lọc ${esc(l)}">${esc(l)} <span aria-hidden="true">×</span></button>`).join("")}<button class="btn btn-sm btn-ghost" type="button" data-act="reset-filters">Bỏ tất cả</button></div>` : ""}<div id="book"></div></section>`;
   renderBook();
@@ -3957,7 +3959,7 @@ function renderBook() {
   const s = summarize(rows, rieng), cu = S.f.period === "year" ? rows.filter((r) => r.y < S.f.year).length : 0; if (!rieng) s.qd = rows.reduce((a, r) => a + diem(r), 0);
   const gonB = soGon(), phuB = (r) => [`${fN(diem(r))} điểm${!rieng && phCua(r).length ? `, chủ trì ${fN(r.qd)}` : ""}`, S.f.hs ? hsNgan(r) : "", esc(ketQuaChu(r))].filter(Boolean).join(" · ");
   const body = slice.map((r, i) => `<tr data-mo><td class="muted so-stt">${(S.pg - 1) * CONFIG.pageSize + i + 1}</td><td>${who(r.person, { short: true })}${phCua(r).length || r.ph ? `<div class="bk-v">${vaiTag(r)}</div>` : ""}</td>
-      <td class="t-title">${gonB ? '<div class="bk-1">' : ""}<button type="button" data-act="detail" data-k="${esc(r.key)}"${gonB ? ` title="${esc(r.title)}"` : ""}>${esc(r.title || "(chưa có tên)")}</button>${gonB ? phuTag(r) + "</div>" : ""}<div class="muted small"><span class="bk-h">${phuB(r)} · </span>${esc(r.group)}${r.chiDao ? " · " + MODES[modeOf(r)].name + " (" + esc(r.chiDao) + ")" : ""}${r.vl && vlName(r.vl) ? " · " + esc(vlName(r.vl)) : ""} ${gonB ? "" : phuTag(r)}</div></td>
+      <td class="t-title">${gonB ? '<div class="bk-1">' : ""}<button type="button" data-act="detail" data-k="${esc(r.key)}"${gonB ? ` title="${esc(r.title)}"` : ""}>${esc(r.title || "(chưa có tên)")}</button>${gonB ? phuTag(r) + "</div>" : ""}<div class="muted small"><span class="bk-h">${phuB(r)} · </span>${esc(r.group)} · ${esc(lvTen(lvOf(r)))}${r.chiDao ? " · " + MODES[modeOf(r)].name + " (" + esc(r.chiDao) + ")" : ""}${r.vl && vlName(r.vl) ? " · " + esc(vlName(r.vl)) : ""} ${gonB ? "" : phuTag(r)}</div></td>
       <td class="num">${fmtD(r.han) || "—"}<div class="muted small">giao ${fmtDM(r.giao) || "—"}${r.choLd && !r.moved ? ` · chờ lãnh đạo ${fN(r.choLd)} ngày` : ""}</div></td><td class="num">${fmtDM(r.trinh) || '<span class="muted">—</span>'}</td><td class="num">${r.duyet ? fmtDM(r.duyet) : '<span class="muted">—</span>'}</td>
       <td class="res">${ketQuaChu(r) ? `<span class="code">${esc(ketQuaChu(r))}</span>` : '<span class="muted">—</span>'}</td><td class="st">${statusTag(r)}</td><td class="r" style="color:var(--accent-txt);font-weight:600">${fN(diem(r))}${!rieng && phCua(r).length ? `<div class="muted small nowrap" style="font-weight:400">chủ trì ${fN(r.qd)}</div>` : ""}${S.f.hs ? `<div class="muted nowrap bk-hs">${hsNgan(r)}</div>` : ""}</td>
       <td class="c" style="white-space:nowrap">${p.kind !== "staff" && p.canEdit(r) && r.st !== "moved" && r.st !== "review" ? `<button class="btn btn-icon btn-ghost" type="button" title="${canXongLuon(p, r) ? "Ghi kết quả, duyệt luôn" : r.done ? "Sửa điểm" : "Cập nhật kết quả"}" aria-label="${canXongLuon(p, r) ? "Ghi kết quả, duyệt luôn" : r.done ? "Sửa điểm" : "Cập nhật kết quả"}" data-act="${canXongLuon(p, r) ? "xong-luon" : "update"}" data-k="${esc(r.key)}">${ic("edit", "sm")}</button>` : ""}</td></tr>`).join("");
@@ -3966,7 +3968,7 @@ function renderBook() {
     <tbody>${body || '<tr><td colspan="10" class="empty">Không có nhiệm vụ khớp bộ lọc</td></tr>'}</tbody></table></div>
     <div class="bk-cards">${slice.map((r) => `<div class="bk-card" data-mo><div class="bk-top">${statusTag(r)}<span class="bk-han num ${r.st === "overdue" ? "crit" : ""}">Hạn ${fmtD(r.hanT) || "—"}</span></div>
       <button type="button" class="bk-t" data-act="detail" data-k="${esc(r.key)}">${esc(r.title || "(chưa có tên)")}</button>
-      <div class="bk-m">${avatar(r.person)}<span>${esc(shortName(r.person))}</span>${vaiTag(r)}<span class="muted">· ${r.duyet ? `duyệt ${fmtDM(r.duyet)}` : r.trinh ? `trình ${fmtDM(r.trinh)}` : esc(r.group)} · ${fN(diem(r))} điểm</span>${phuTag(r)}</div>${S.f.hs ? `<div class="muted small">${hsNgan(r).replace(/^h/, "H")}</div>` : ""}</div>`).join("") || '<div class="empty">Không có nhiệm vụ khớp bộ lọc</div>'}</div>
+      <div class="bk-m">${avatar(r.person)}<span>${esc(shortName(r.person))}</span>${vaiTag(r)}<span class="muted">· ${r.duyet ? `duyệt ${fmtDM(r.duyet)}` : r.trinh ? `trình ${fmtDM(r.trinh)}` : esc(r.group)} · ${fN(diem(r))} điểm</span>${phuTag(r)}</div><div class="muted small">${esc(lvTen(lvOf(r)))}</div>${S.f.hs ? `<div class="muted small">${hsNgan(r).replace(/^h/, "H")}</div>` : ""}</div>`).join("") || '<div class="empty">Không có nhiệm vụ khớp bộ lọc</div>'}</div>
     ${pages > 1 ? `<div class="pager"><span class="muted small">Trang ${S.pg}/${pages}</span><div class="seg"><button type="button" data-act="page" data-v="${S.pg - 1}" ${S.pg <= 1 ? "disabled" : ""}>← Trước</button><button type="button" data-act="page" data-v="${S.pg + 1}" ${S.pg >= pages ? "disabled" : ""}>Sau →</button></div></div>` : ""}`;
 }
 
@@ -4143,7 +4145,7 @@ function vbar(data, tone, unit) {
   return `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(data.map((d) => d.label + ": " + d.v).join(", "))}">${g}</svg>`;
 }
 function pageReport(v) {
-  const base = filtered(["person", "status", "q", "group"]); const s = summarize(base), cu = S.f.period === "year" ? base.filter((r) => !r.ph && r.y < S.f.year).length : 0;
+  const base = filtered(["person", "status", "q", "group", "lv"]); const s = summarize(base), cu = S.f.period === "year" ? base.filter((r) => !r.ph && r.y < S.f.year).length : 0;
   const card = (cls, icon, label, value, extra, foot) => `<div class="card ${cls}" style="cursor:default"><span class="card-h">${label}${ic(icon)}</span><span class="card-v">${value}${extra ? `<small>${extra}</small>` : ""}</span><span class="card-f">${foot}</span></div>`;
   const yr = scopeRows().filter((r) => r.kyY === S.f.year);   // theo kỳ tính điểm KPI, khớp mục KPI và đánh giá
   const qs = [1, 2, 3, 4].map((q) => { const rs = yr.filter((r) => r.kyQ === q); return { label: "Quý " + q, open: rs.filter((r) => !r.ph && !r.done).length, done: rs.filter((r) => !r.ph && r.done && !r.moved).length, qd: rs.reduce((a, r) => a + (r.qd || 0), 0) }; });
@@ -4162,6 +4164,7 @@ function pageReport(v) {
       <div class="chart"><h3>${ic("check")}Việc đã hoàn thành theo quý tính điểm</h3><p>Năm ${S.f.year} · ${fN(qs.reduce((a, b) => a + b.done, 0))} việc</p>${vbar(qs.map((q) => ({ label: q.label, v: q.done })), "good", "việc đã xong")}</div>
       <div class="chart"><h3>${ic("award")}Điểm quy đổi theo quý tính điểm</h3><p>Năm ${S.f.year} · ${fN(qs.reduce((a, b) => a + b.qd, 0))} điểm</p>${vbar(qs.map((q) => ({ label: q.label, v: q.qd })), "", "điểm")}</div>
       <div class="chart wide"><h3>${ic("layers")}Điểm quy đổi theo nhóm nhiệm vụ</h3><p>${cu ? "Việc giao trong năm và việc năm trước chuyển sang" : "Việc giao trong kỳ đang chọn"}</p><div class="hbars">${glist.map(([g, val]) => `<div class="hbar" data-tip="${esc(g)}: ${fN(val)} điểm"><span class="lab" title="${esc(g)}">${esc(g)}</span><span class="trk"><i style="width:${(val / gmax) * 100}%"></i></span><span class="v">${fN(val)}</span></div>`).join("") || '<div class="empty">Không có số liệu</div>'}</div></div>
+      <div class="chart wide"><h3>${ic("layers")}Số việc theo lĩnh vực</h3><p>Bấm tên lĩnh vực để xem danh sách việc; điểm KPI không tính theo lĩnh vực</p>${lvBang(base)}</div>
     </div><div class="formula" style="padding:0 16px 14px">Hai biểu đồ theo quý dùng kỳ tính điểm như mục KPI và đánh giá: việc giao trong quý có hạn trong quý tính vào quý giao; việc có hạn sang quý sau tính vào quý hoàn thành. Thẻ số và biểu đồ theo nhóm tính theo ngày giao trong kỳ đang chọn; xem cả năm thì gồm cả việc năm trước chuyển sang.</div></section>`;
 }
 function pageMore(v) {
@@ -4438,7 +4441,7 @@ function pageAccount(v) {
 function pageSettings(v) {
   if (perm().kind !== "lead") { v.innerHTML = '<div class="empty">Chỉ Lãnh đạo phòng dùng mục Thiết lập.</div>'; return; }
   const sub = S.sub || "nguoi-dung";
-  const body = { "nguoi-dung": setUsers, "vai-tro": setRoles, "danh-muc": setCatalog, "quy-tac": setRules, "nghi-phep": setLeaveSettings, "thu-nhac": setMail, "du-lieu": setData }[sub]();
+  const body = { "nguoi-dung": setUsers, "vai-tro": setRoles, "danh-muc": setCatalog, "linh-vuc": setLinhVuc, "quy-tac": setRules, "nghi-phep": setLeaveSettings, "thu-nhac": setMail, "du-lieu": setData }[sub]();
   v.innerHTML = `<div class="set"><nav class="set-nav" aria-label="Mục thiết lập">${SETTINGS.map(([k, l]) => `<a href="#thiet-lap-${k}" data-act="set" data-v="${k}" class="${sub === k ? "on" : ""}">${k === "vai-tro" ? nPho(l, "Vai trò và hướng dẫn") : l}</a>`).join("")}</nav><div class="set-body">${body}</div></div>`;
   if (sub === "danh-muc") renderCatTable();
 }
@@ -4757,7 +4760,7 @@ function openDetail(key) {
       ${vb || f.hanTren || f.sp || f.nv || f.lk ? `<div class="kv">${vb ? `<div><span>Văn bản đến</span>${esc(cap(vb))}</div>` : ""}${f.hanTren ? `<div><span>Hạn cấp trên giao</span>${fmtD(parseDate(f.hanTren))}</div>` : ""}${f.sp ? `<div><span>Sản phẩm cần nộp</span>${esc(f.sp)}</div>` : ""}${f.nv ? `<div><span>Mã nhiệm vụ của Bộ</span>${esc(f.nv)}</div>` : ""}${f.lk ? `<div><span>Hồ sơ</span><a class="u-link" href="${esc(f.lk)}" target="_blank" rel="noopener noreferrer">Mở đường dẫn</a></div>` : ""}</div>` : ""}
       <div class="kv">
         <div><span>Người làm</span>${esc(r.person)}</div><div><span>Mã công việc</span>${esc(r.codeRaw)}${(() => { const g0 = (r.log || []).find((e) => e.t === "giao" && e.dm); return g0 ? `<small class="muted" style="display:block">Theo: ${esc(g0.dm)}</small>` : ""; })()}</div>
-        <div><span>Ngày giao</span>${fmtD(r.giao) || "—"}</div><div><span>Hạn chót</span>${fmtD(r.han) || "—"}</div>
+        <div><span>Lĩnh vực</span>${esc(lvTen(lvOf(r)))}</div><div><span>Ngày giao</span>${fmtD(r.giao) || "—"}</div><div><span>Hạn chót</span>${fmtD(r.han) || "—"}</div>
         <div><span>Trình</span>${fmtD(r.trinh) || "—"}</div><div><span>Duyệt</span>${r.duyet ? fmtD(r.duyet) : "—"}</div>
         <div><span>Quy đổi</span>${phCua(r).length ? `${fN(tongHeso(r))} × ${fN(r.slGiao)} = ${fN(tongQd(r))} điểm, người chủ trì ${fN(r.qd)}` : `${fN(r.heso)} × ${fN(r.slGiao)} = ${fN(r.qd)} điểm`}${hsDong(r, p, seeEv)}</div>${r.vl && vlName(r.vl) ? `<div><span>Thuộc việc lớn</span><button type="button" class="linkish u-link" data-act="vl-open" data-v="${esc(r.vl)}">${esc(vlName(r.vl))}</button></div>` : f.vlt ? `<div><span>Thuộc việc lớn</span>${esc(f.vlt)}</div>` : ""}<div><span>Kết quả</span>${esc(ketQuaChu(r) || "—")}</div>${r.choLd ? `<div><span>Chờ lãnh đạo</span>${fN(r.choLd)} ngày, hạn xét chậm ${fmtD(r.hanT)}</div>` : ""}${r.done && r.slHT != null && !r.moved ? `<div><span>Khối lượng hoàn thành</span>${fN(r.slHT)}/${fN(r.slGiao)}</div>` : ""}${r.nt && seeEv ? `<div><span>Người duyệt</span>${esc(shortName(r.nt.by))}${r.nt.note ? " · " + esc(r.nt.note) : ""}</div>` : ""}
         ${seeEv ? `<div><span>Số lần chậm / sửa lớn</span>${fN(r.cham)} / ${fN(r.lamlai)}</div>` : ""}${r.ext ? `<div><span>Đang xin gia hạn</span>đến ${esc(r.ext.d)}</div>` : ""}
@@ -5060,6 +5063,7 @@ function openSua(key) {
       <div class="field"><label for="x-code">Mã công việc <span class="req">*</span></label><select id="x-code" ${rieng ? "disabled" : ""}>${known ? "" : `<option value="${esc(r.codeRaw)}" selected>${esc(r.codeRaw || "(chưa có mã)")}</option>`}${codeOptions("", r.codeRaw)}</select>${rieng ? '<span class="hint">Lãnh đạo phòng đã đặt hệ số riêng cho việc này nên chỉ Lãnh đạo phòng đổi được mã.</span>' : ""}</div>
       <div class="grid2"><div class="field"><label for="x-heso">Hệ số ${lockH ? lockTag : ""}</label><input type="number" id="x-heso" min="0" step="0.1" value="${tongHeso(r)}" aria-describedby="x-heso-h" ${lockH ? "readonly" : ""}><span class="hint" id="x-heso-h" aria-live="polite"></span></div>
         <div class="field"><label for="x-sl">Số lượng giao</label><input type="number" id="x-sl" min="1" step="1" value="${r.slGiao}"></div></div>
+      ${lvO("x", r.phieu.lv, r.title, r.group)}
       ${p.kind === "lead" ? vlField("x-vl", r.vl) : ""}
       <details class="gv-them" ${ghiPhieu(r.phieu) ? "open" : ""}><summary>Văn bản đến, hạn cấp trên, độ khẩn</summary>${phieuO("x", r.phieu)}</details>
       <div class="field"><label for="x-ly">Lý do sửa <span class="req">*</span></label>${hsLyO("x")}<input type="text" id="x-ly" maxlength="300" aria-describedby="x-ly-h" data-goc="Ví dụ: chọn nhầm mã; tách thành 2 sản phẩm"><span class="hint" id="x-ly-h" data-goc="Nội dung cũ, nội dung mới, lý do và người sửa được ghi vào dòng thời gian. Người làm, hạn chót: dùng nút Chuyển việc, Gia hạn."></span></div>
@@ -6088,7 +6092,7 @@ function sgRender() {   // gợi ý mã theo nội dung; khớp rõ mà người
   const ds = !mo ? "" : !R ? (sel ? "" : '<span class="muted">Gõ hoặc dán trích yếu văn bản, phần mềm gợi ý mã công việc và người đã làm việc tương tự.</span>')
     : R.codes.length ? `<div class="sg-l">Mã gợi ý${R.sure ? "" : ` <span class="muted">(chưa chắc, ${perm().kind === "lead" ? "anh" : "đồng chí"} xem lại)</span>`}</div><div class="sg-row">${R.codes.map((x) => `<button type="button" class="sg ${sel && sel.code === x.c.code ? "on" : ""}" data-act="sg-code" data-v="${esc(x.c.code)}"><b>${esc(cat(x.c.code, 90))}</b><small>${esc(x.c.group)}, hệ số ${x.c.heso == null ? "nhập" : fN(x.c.heso)}${x.hit.length ? `; khớp “${esc(x.hit.join("”, “"))}”` : ""}${x.nHist ? `; ${fN(x.nHist)} việc cũ giống` : ""}</small></button>`).join("")}</div>`
       : '<span class="muted">Chưa nhận ra mã phù hợp: chọn mã ở dưới; nếu ngoài danh mục thì dùng mã 92 hoặc đề xuất mã mới.</span>';
-  box.innerHTML = chon + ds; $("#a-ma-chon").hidden = !mo;
+  box.innerHTML = chon + ds; $("#a-ma-chon").hidden = !mo; lvVe("a");
   S.goiY = base && R ? sgPeople(base, R.sims.filter((x) => x.r.codeId === base.id || x.s >= 0.4)) : base ? sgPeople(base, []) : [];
   nguoiVe();
 }
@@ -6387,6 +6391,7 @@ function openAssign() {
       ${gon("Có văn bản đến: dán vào để tự điền", "a-tt-vb", `${o("a-dan", "Dán trích yếu hoặc phần đầu văn bản", `<textarea id="a-dan" rows="2" placeholder="Phần mềm tự điền số, ngày, nơi gửi, nội dung, hạn. Không dán văn bản mật."></textarea>`, '<span class="hint" id="a-dan-kq" aria-live="polite"></span>')}<div class="grid3">${o("a-vbso", "Số, ký hiệu", `<input type="text" id="a-vbso" maxlength="${PHIEU_O.so}" autocomplete="off">`)}${o("a-vbngay", "Ngày văn bản", '<input type="date" id="a-vbngay">')}${o("a-vbnoi", "Nơi gửi", `<input type="text" id="a-vbnoi" maxlength="${PHIEU_O.noi}" list="a-noi-l"><datalist id="a-noi-l">${noiHay().map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>`)}</div>`)}
       <div class="trung" id="a-trung" role="status" hidden></div>
       ${o("a-title", `Nội dung nhiệm vụ ${sao}`, '<textarea id="a-title" rows="2" placeholder="Ví dụ: Tham gia ý kiến dự thảo Nghị định …"></textarea>')}
+      ${lvO("a", "", "", "")}
       <div class="sug" id="a-sug"></div>
       <div class="grid2" id="a-ma-chon">${o("a-group", "Nhóm công việc", `<select id="a-group"><option value="">Tất cả ${gs.length} nhóm</option>${gs.map((g) => `<option>${esc(g)}</option>`).join("")}</select>`)}${o("a-code", `Mã công việc ${sao}`, `<select id="a-code">${codeOptions("", "")}</select>`)}</div>
       ${gon("Sản phẩm, số lượng, hệ số", "a-tt-sp", `<div class="grid-sp">${o("a-spn", "Sản phẩm cần nộp", `<input type="text" id="a-spn" maxlength="${PHIEU_O.sp}" list="a-sp-l"><datalist id="a-sp-l"></datalist>`)}${o("a-sl", "Số lượng", '<input type="number" id="a-sl" min="1" step="1" value="1">')}${o("a-heso", "Hệ số", `<input type="number" id="a-heso" min="0" step="0.5" value="" title="${tp ? "Tự lấy theo mã công việc; đổi thì ghi lý do" : "Theo danh mục; chỉ Lãnh đạo phòng đổi được"}" aria-describedby="a-heso-h" ${tp ? "" : 'readonly aria-readonly="true"'}>`, '<span class="hint" id="a-heso-h" aria-live="polite"></span>')}</div>
@@ -6585,6 +6590,76 @@ function submitSelfDone(form) {
   commit("Đã ghi nhận hoàn thành."); vlHoi(r.key);
 }
 
+/* ============ Lĩnh vực của việc ============
+   Nhãn phụ, không ảnh hưởng mã công việc, hệ số, điểm. Máy tự nhận theo nội dung; chỉ khi người giao chọn khác thì mới ghi vào phiếu của việc (ô lv, cột 25),
+   nên đổi từ khoá ở Thiết lập thì mọi việc chưa chọn tay được xếp lại ngay. */
+const LV_GOC = [
+  { id: "kt", ten: "Kiểm tra chấp hành pháp luật về giá", kw: "kiểm tra chấp hành; kiểm tra việc chấp hành; đoàn kiểm tra; kế hoạch kiểm tra; kiểm tra chuyên ngành; thực hiện kiểm tra; quyết định kiểm tra; kiểm tra tại; kiểm tra sở; kiểm tra STC; kết luận kiểm tra; báo cáo kiểm tra; đề cương kiểm tra" },
+  { id: "vp", ten: "Xử lý vi phạm hành chính", kw: "vi phạm hành chính; VPHC; XLVPHC; quyết định xử phạt; cưỡng chế" },
+  { id: "kn", ten: "Khiếu nại, tố cáo, phòng chống tham nhũng, lãng phí", kw: "khiếu nại; tố cáo; KNTC; đơn thư; tiếp công dân; tham nhũng; PCTN; PCTNTC; lãng phí; tiêu cực; thanh tra; kiểm toán; cử tri; chất vấn" },
+  { id: "pc", ten: "Pháp chế, góp ý văn bản quy phạm", kw: "nghị định; thông tư; dự án luật; dự thảo luật; luật; quy phạm; QPPL; VBQPPL; quyết định; pháp chế; pháp luật; pháp điển; pháp lệnh; lập pháp; phân cấp; phân quyền" },
+  { id: "gd", ten: "Giá đất, định giá, thẩm định giá", kw: "đất đai; giá đất; sử dụng đất; tiền thuê đất; thẩm định giá; thẩm định viên; định giá; tố tụng; giám định; bình ổn giá; kê khai giá; điều hành giá; chấm thi; coi thi; hội đồng thi; kỳ thi" },
+  { id: "cs", ten: "Cơ sở dữ liệu về giá, chuyển đổi số", kw: "cơ sở dữ liệu; CSDL; CSDLQG; dữ liệu; chuyển đổi số; công nghệ thông tin; CNTT; an ninh mạng; trí tuệ nhân tạo; nền tảng AI; giám sát điều hành; đề án 06; 57 NQ" },
+  { id: "th", ten: "Tổng hợp, tổ chức, truyền thông và việc khác", kw: "truyền thông; chuyên trang; hội nghị; hội thảo; tập huấn; đoàn ra; đoàn vào; hợp tác quốc tế; họp báo; báo chí; khen thưởng; thi đua; bằng khen; cán bộ; công chức; biên chế; vị trí việc làm; nhân sự; đào tạo; bồi dưỡng; đảng viên; đảng ủy; đảng bộ; chi bộ; công đoàn; quy chế; dự toán; thanh toán; lưu trữ; kiểm điểm; trụ sở; cải cách; CCHC; thủ tục hành chính; TTHC; chương trình công tác; CTCT" }
+];
+const LV_XET = ["kt", "vp", "gd", "kn", "cs", "th", "pc"];   // việc khớp nhiều lĩnh vực: lĩnh vực anh thêm xét trước, rồi mảng chuyên môn, pháp chế sau cùng
+const LV_TEN_DAI = 80;
+function lvList() {   // danh sách đang dùng; bản lưu chỉ giữ phần đã đổi
+  const s = (S.settings && S.settings.lv) || [], o = (id) => s.find((x) => x && x.id === id) || {};
+  return LV_GOC.map((g) => ({ id: g.id, ten: o(g.id).ten || g.ten, kw: o(g.id).kw != null ? o(g.id).kw : g.kw })).concat(s.filter((x) => x && x.id && !LV_GOC.some((g) => g.id === x.id)).map((x) => ({ id: x.id, ten: x.ten || "", kw: x.kw || "", them: true, an: !!x.an })));
+}
+function lvDung() { const l = lvList().filter((x) => !x.an), th = l.findIndex((x) => x.id === "th"); return l.concat(l.splice(th, 1)); }   // mục tổng hợp luôn đứng cuối
+function lvTen(id) { const x = lvList().find((y) => y.id === id); return x ? x.ten : ""; }
+function lvCum(t) { return ` ${norm(t).replace(/[^a-z0-9]+/g, " ").trim()} `; }
+function lvDoan(title, group) {   // lĩnh vực máy tự nhận; không khớp gì thì vào mục tổng hợp
+  if (norm(group) === "kiem tra") return "kt";
+  const t = lvCum(title), l = lvDung(), xet = l.filter((x) => x.them).concat(LV_XET.map((id) => l.find((x) => x.id === id)));
+  const x = xet.find((y) => y.kw.split(";").some((k) => { const c = lvCum(k); return c.length > 2 && t.includes(c); })); return x ? x.id : "th";
+}
+function lvOf(r) {   // việc phối hợp lấy theo việc chủ trì; nhớ kết quả tới lần dựng lại sổ
+  const g = chuTri(r) || r; if (g._lv) return g._lv; const t = g.phieu.lv, co = t && lvDung().some((x) => x.id === t); return (g._lv = co ? t : lvDoan(g.title, g.group));
+}
+function lvO(pre, v, title, group) {   // ô chọn: dòng đầu là lĩnh vực máy nhận
+  return `<div class="field"><label for="${pre}-lv">Lĩnh vực</label><select id="${pre}-lv"><option value="">${esc(lvTuChu(title, group))}</option>${lvDung().map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${esc(x.ten)}</option>`).join("")}</select></div>`;
+}
+function lvTuChu(title, group) { return String(title || "").trim() ? `Tự nhận: ${lvTen(lvDoan(title, group))}` : "Tự nhận theo nội dung"; }
+function lvVe(pre) {   // gõ nội dung hoặc đổi mã thì dòng "Tự nhận" đổi theo
+  const s = $(`#${pre}-lv`); if (!s) return; const c = S.catalog.find((x) => x.code === ($(`#${pre}-code`) || {}).value); s.options[0].textContent = lvTuChu($(`#${pre}-title`).value, c ? c.group : "");
+}
+document.addEventListener("input", (e) => { if (e.target.id === "x-title") lvVe("x"); });
+document.addEventListener("change", (e) => {
+  if (e.target.id === "x-code") lvVe("x");
+  const id = e.target.dataset && e.target.dataset.lv; if (id) lvSua(id, e.target.dataset.f, e.target.value);
+});
+/* ---------- Bảng ở trang Báo cáo ---------- */
+function lvBang(rows) {   // mỗi việc đếm một lần, điểm cộng đủ người phối hợp
+  const m = {}; rows.forEach((r) => { const k = lvOf(r), o = m[k] || (m[k] = { n: 0, xong: 0, qua: 0, qd: 0 }); o.qd += r.qd || 0; if (r.ph) return; o.n++; if (r.moved) return; if (r.done) o.xong++; else if (r.st === "overdue") o.qua++; });
+  const l = lvDung().filter((x) => m[x.id]), tong = l.reduce((a, x) => a + m[x.id].n, 0); if (!l.length) return '<div class="empty">Không có số liệu</div>';
+  return `<div class="tbl-wrap"><table class="lv-b"><thead><tr><th>Lĩnh vực</th><th class="r">Số việc</th><th class="r">Tỷ lệ</th><th class="r">Đã xong</th><th class="r">Quá hạn</th><th class="r">Điểm</th></tr></thead><tbody>${l.map((x) => { const o = m[x.id]; return `<tr><td><button type="button" class="linkish u-link" data-act="lv-xem" data-v="${esc(x.id)}">${esc(x.ten)}</button></td><td class="r"><b>${fN(o.n)}</b></td><td class="r">${fP(tong ? o.n / tong : 0)}</td><td class="r">${fN(o.xong)}</td><td class="r">${fN(o.qua)}</td><td class="r">${fN(o.qd)}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+/* ---------- Thiết lập › Lĩnh vực ---------- */
+function setLinhVuc() {
+  const n = {}; S.rows.forEach((r) => { if (!r.ph) n[lvOf(r)] = (n[lvOf(r)] || 0) + 1; }); const l = lvList(), an = l.filter((x) => x.an);
+  return `<section class="panel"><div class="panel-h"><div><h2>Lĩnh vực</h2><p>Nhãn để lọc và xem khối lượng từng mảng; không ảnh hưởng mã công việc, hệ số, điểm KPI</p></div></div>
+    ${lvDung().map((x) => `<div class="sec lv-m"><div class="field"><label for="lv-t-${esc(x.id)}">Tên lĩnh vực <span class="muted">(${fN(n[x.id] || 0)} việc)</span></label><input type="text" id="lv-t-${esc(x.id)}" maxlength="${LV_TEN_DAI}" data-lv="${esc(x.id)}" data-f="ten" value="${esc(x.ten)}"></div>
+      <div class="field"><label for="lv-k-${esc(x.id)}">Từ khóa nhận diện, cách nhau bởi dấu ;</label><textarea id="lv-k-${esc(x.id)}" rows="2" maxlength="2000" data-lv="${esc(x.id)}" data-f="kw">${esc(x.kw)}</textarea></div>
+      ${x.them ? `<button class="btn btn-sm btn-ghost" type="button" data-act="lv-an" data-v="${esc(x.id)}">${ic("trash", "sm")} Bỏ lĩnh vực này</button>` : ""}</div>`).join("")}
+    <div class="sec"><span class="hint">Gõ có dấu hay không dấu đều được. Việc khớp nhiều lĩnh vực thì lấy mảng chuyên môn trước, tổng hợp và pháp chế xét sau; việc không khớp từ khóa nào vào “${esc(lvTen("th"))}”. Đổi từ khóa thì các việc chưa chọn tay được xếp lại ngay, việc đã chọn tay giữ nguyên. Xóa trống ô tên hoặc ô từ khóa của các lĩnh vực có sẵn thì lấy lại nội dung gốc.</span></div>
+    <div class="sec"><h3>Thêm lĩnh vực</h3><div class="row-form"><div class="field" style="flex:2 1 220px"><label for="lv-m-ten">Tên</label><input type="text" id="lv-m-ten" maxlength="${LV_TEN_DAI}" placeholder="Ví dụ: Hợp tác quốc tế"></div><div class="field" style="flex:3 1 260px"><label for="lv-m-kw">Từ khóa</label><input type="text" id="lv-m-kw" maxlength="2000" placeholder="Ví dụ: đoàn ra; hợp tác quốc tế"></div><button class="btn btn-primary" type="button" data-act="lv-them">${ic("plus")} Thêm</button></div>
+    ${an.length ? `<span class="hint">Đã bỏ: ${an.map((x) => `${esc(x.ten)} <button class="linkish" type="button" data-act="lv-an" data-v="${esc(x.id)}">khôi phục</button>`).join(" · ")}</span>` : ""}</div></section>`;
+}
+function lvLuu(ds, ghi, bao) { S.settings.lv = ds; S.rows.forEach((r) => { r._lv = ""; }); saveSettings("Lĩnh vực: " + ghi); toast(bao); later(() => { if (S.route === "thiet-lap" && S.sub === "linh-vuc") renderPage(); }); }
+function lvSua(id, f, v) {
+  const g = LV_GOC.find((x) => x.id === id), cu = lvList().find((x) => x.id === id); if (!cu) return; v = v.trim().replace(/\s+/g, " "); if (!v && !g && f === "ten") { toast("Tên lĩnh vực không được để trống."); later(renderPage); return; }
+  const l = (S.settings.lv || []).map((x) => Object.assign({}, x)); let o = l.find((x) => x.id === id); if (!o) l.push((o = { id })); if (g && (!v || v === g[f])) delete o[f]; else o[f] = v;
+  lvLuu(l.filter((x) => Object.keys(x).length > 1), f === "ten" ? `đổi tên “${cu.ten}” thành “${v || g.ten}”` : `từ khóa của “${cu.ten}”`, f === "ten" ? "Đã lưu tên lĩnh vực." : "Đã lưu từ khóa; các việc chưa chọn tay đã xếp lại.");
+}
+function lvThem() {
+  const ten = $("#lv-m-ten").value.trim().replace(/\s+/g, " "), kw = $("#lv-m-kw").value.trim(); if (!ten) { toast("Nhập tên lĩnh vực."); $("#lv-m-ten").focus(); return; }
+  if (lvList().some((x) => norm(x.ten) === norm(ten))) { toast("Đã có lĩnh vực tên này."); return; }
+  const l = (S.settings.lv || []).slice(); let i = 1; while (l.some((x) => x.id === "m" + i)) i++; lvLuu(l.concat([{ id: "m" + i, ten, kw }]), `thêm “${ten}”`, "Đã thêm lĩnh vực.");
+}
+function lvAn(id) { const l = (S.settings.lv || []).map((x) => (x.id === id ? Object.assign({}, x, { an: !x.an }) : x)), x = l.find((y) => y.id === id); if (x) lvLuu(l, `${x.an ? "bỏ" : "dùng lại"} “${x.ten}”`, x.an ? "Đã bỏ lĩnh vực; việc thuộc lĩnh vực này được máy xếp lại." : "Đã dùng lại lĩnh vực."); }
 /* ============ Thông báo nhanh có hoàn tác ============ */
 let toastT;
 function toast(msg, undo) {
@@ -6865,7 +6940,7 @@ function leavesTSV() {
 }
 
 /* ============ Sự kiện ============ */
-function resetFilters(extra) { S.f = Object.assign({ q: "", group: "", person: "", cd: "", status: "all", period: "year", year: S.f.year, day: "", mine: "", vl: "", hs: "" }, extra || {}); S.pg = 1; }
+function resetFilters(extra) { S.f = Object.assign({ q: "", group: "", person: "", cd: "", status: "all", period: "year", year: S.f.year, day: "", mine: "", vl: "", hs: "", lv: "" }, extra || {}); S.pg = 1; }
 /* Mở Sổ nhiệm vụ đúng tập việc mà ô số đang đếm: Phó phòng (không được ủy quyền) chỉ đếm việc mình làm, mình chỉ đạo */
 function myScope() { const p = perm(); return p.kind === "lead" || p.acting ? "" : "1"; }
 function openBook(extra) { resetFilters(Object.assign({ period: "all", mine: myScope() }, extra || {})); go("so-nhiem-vu"); }
@@ -6985,6 +7060,9 @@ document.addEventListener("click", (e) => {
     case "ly-nhanh": lyNhanh(t, v); break;
     case "ma-sua": openMa(v); break;
     case "more-f": S.moreF = !S.moreF; renderPage(); break;
+    case "lv-them": lvThem(); break;
+    case "lv-an": lvAn(v); break;
+    case "lv-xem": resetFilters({ lv: v, period: S.f.period, person: S.f.person, cd: S.f.cd }); go("so-nhiem-vu"); break;
     case "clear-f": S.f[v] = { status: "all", period: "year" }[v] || ""; S.pg = 1; renderPage(); break;
     case "lg-mode": S.lgMode = v; renderPage(); break;
     case "my-done": resetFilters({ mine: "1", status: "done" }); go("so-nhiem-vu"); break;
@@ -7050,8 +7128,8 @@ document.addEventListener("change", (e) => {
   if (id === "restore-file") { readRestore(el.files && el.files[0]); el.value = ""; return; }
   if (id === "cat-ver") { const v = el.value.trim().slice(0, 160); if (v === (S.settings.catVer || "")) return; S.settings.catVer = v; saveSettings(`Phiên bản danh mục: ${v || "(bỏ trống)"}`); toast("Đã lưu phiên bản danh mục; việc giao từ nay ghi theo phiên bản này."); return; }
   if (id === "f-mine") { S.f.mine = el.value; S.pg = 1; renderBook(); return; }
-  if (["f-person", "f-cd", "f-group", "f-status", "f-period", "f-year", "f-hs"].includes(id)) {
-    const key = { "f-person": "person", "f-cd": "cd", "f-group": "group", "f-status": "status", "f-period": "period", "f-year": "year", "f-hs": "hs" }[id];
+  if (["f-person", "f-cd", "f-group", "f-status", "f-period", "f-year", "f-hs", "f-lv"].includes(id)) {
+    const key = { "f-person": "person", "f-cd": "cd", "f-group": "group", "f-status": "status", "f-period": "period", "f-year": "year", "f-hs": "hs", "f-lv": "lv" }[id];
     S.f[key] = key === "year" ? +el.value : key === "cd" ? el.value.replace(/ chỉ đạo$/, "") : el.value; S.pg = 1;
     renderPage(); { const o = document.getElementById(id); if (o) o.focus({ preventScroll: true }); } return;   // vẽ lại cả trang để nhãn "Đang lọc" theo kịp
   }
@@ -7205,6 +7283,7 @@ const HD_GIAO = [
   ["Tra văn bản đã xử lý trước đây", ["Vào Rà soát công việc, khối Danh mục văn bản cũ: bấm Chọn tệp trên máy (Lãnh đạo phòng) hoặc Mở bản chung.", "Dán trích yếu hoặc gõ số văn bản vào ô trên cùng.", "Mỗi vụ việc hiện một dòng: ngày đến, giao ai, trả lời ngày nào, bằng văn bản nào."], "go", "ra-soat"],
   ["Duyệt việc, trả lời xin gia hạn", ["Các việc này nằm ở khối Việc chờ xử lý, trang Điều hành.", "Bấm Duyệt nhanh để xem lần lượt từng việc. Có sai sót lớn về nội dung thì ghi Số lần sửa lớn, xem lại khối lượng rồi bấm Duyệt.", "Xin gia hạn thì xem lại ngày, đổi được ngày khác với ngày xin, rồi bấm Đồng ý.", "Chưa quyết được thì bấm Để sau. Trao đổi, sửa dự thảo làm ở phần mềm của cơ quan."], "go", "dieu-hanh"],
   ["Ghi kết quả thay người làm khi việc gấp", ["Mở việc trong Sổ nhiệm vụ.", "Bấm Ghi kết quả, duyệt luôn.", "Ghi số văn bản hoặc kết quả, ngày hoàn thành rồi bấm Duyệt. Người làm không phải trình."], "go", "so-nhiem-vu"],
+  ["Xem việc theo lĩnh vực", ["Khi giao, phần mềm tự nhận lĩnh vực theo nội dung; chưa đúng thì chọn lại ở ô Lĩnh vực.", "Lọc ở Sổ nhiệm vụ, xem số việc từng lĩnh vực ở Báo cáo.", "Đổi tên, từ khóa ở Thiết lập, thẻ Lĩnh vực."], "go", "so-nhiem-vu"],
   ["Gia hạn, sửa, chuyển người, huỷ việc", ["Mở việc trong Sổ nhiệm vụ.", "Bấm Sửa việc hoặc Thao tác khác, rồi chọn việc cần làm.", "Ghi lý do. Lý do nằm trong dòng thời gian của việc."], "go", "so-nhiem-vu"]];
 const HD_NGHI = ["Đăng ký nghỉ phép, công tác", ["Bấm Đăng ký nghỉ, công tác ở trang Nghỉ phép.", "Chọn loại, ngày; cần thì chọn người xử lý thay.", "Bấm Gửi đơn. Lãnh đạo phòng duyệt; trạng thái đơn hiện ở trang Nghỉ phép."], "leave-new", ""];
 const HD = {
@@ -7294,8 +7373,8 @@ function phTheo(r, u, ev) {   // số lần chậm, làm lại của việc đ�
 /* ---------- Phiếu giao việc: văn bản đến, sản phẩm cần nộp, hạn cấp trên, độ khẩn (cột 25) ---------- */
 const KHAN = { khan: "Khẩn", "thuong-khan": "Thượng khẩn", "hoa-toc": "Hoả tốc" };
 const KHAN_THU = ["", "khan", "thuong-khan", "hoa-toc"];
-const PHIEU_O = { so: 80, ngay: 10, noi: 160, sp: 160, hanTren: 10, khan: 12, nv: 80, lk: 400, vlt: 120 };   // vlt: tên việc lớn, để người làm đọc được dù không mở được trang Việc lớn
-const PHIEU_0 = Object.freeze({ so: "", ngay: "", noi: "", sp: "", hanTren: "", khan: "", nv: "", lk: "", vlt: "" });
+const PHIEU_O = { so: 80, ngay: 10, noi: 160, sp: 160, hanTren: 10, khan: 12, nv: 80, lk: 400, vlt: 120, lv: 8 };   // vlt: tên việc lớn, để người làm đọc được dù không mở được trang Việc lớn
+const PHIEU_0 = Object.freeze({ so: "", ngay: "", noi: "", sp: "", hanTren: "", khan: "", nv: "", lk: "", vlt: "", lv: "" });
 const NGAY_ISO = /^\d{4}-\d{2}-\d{2}$/;
 function docPhieu(s) {
   const j = s ? parseJSON(s, null) : null; if (!j || typeof j !== "object" || Array.isArray(j)) return PHIEU_0;
@@ -7308,7 +7387,7 @@ function docPhieu(s) {
 function ghiPhieu(o) { const x = {}; Object.keys(PHIEU_O).forEach((k) => { if (o[k]) x[k] = o[k]; }); return Object.keys(x).length ? JSON.stringify(x) : ""; }
 function vbDenText(f) { return f.so || f.noi ? [f.so ? "số " + f.so : "", f.ngay ? "ngày " + fmtD(parseDate(f.ngay)) : "", f.noi ? "của " + f.noi : ""].filter(Boolean).join(" ") : ""; }
 function khanTag(r) { return r.phieu.khan ? `<span class="tag ${r.phieu.khan === "khan" ? "warn" : "crit"}">${KHAN[r.phieu.khan]}</span>` : ""; }
-const PHIEU_TEN = { so: "số văn bản đến", ngay: "ngày văn bản đến", noi: "nơi gửi", sp: "sản phẩm cần nộp", hanTren: "hạn cấp trên", khan: "độ khẩn", nv: "mã nhiệm vụ của Bộ", lk: "đường dẫn hồ sơ" };
+const PHIEU_TEN = { so: "số văn bản đến", ngay: "ngày văn bản đến", noi: "nơi gửi", sp: "sản phẩm cần nộp", hanTren: "hạn cấp trên", khan: "độ khẩn", nv: "mã nhiệm vụ của Bộ", lk: "đường dẫn hồ sơ", lv: "lĩnh vực" };
 function khanChon(id, v) { return `<select id="${id}">${KHAN_THU.map((k) => `<option value="${k}" ${k === (v || "") ? "selected" : ""}>${KHAN[k] || "Thường"}</option>`).join("")}</select>`; }
 function phieuO(pre, o) {   // các ô của phiếu trong hộp Sửa việc
   const chu = (id, l, v, n, ph) => `<div class="field"><label for="${pre}-${id}">${l}</label><input type="text" id="${pre}-${id}" maxlength="${n}" value="${esc(v)}" placeholder="${ph || ""}"></div>`, ngay = (id, l, v) => `<div class="field"><label for="${pre}-${id}">${l}</label><input type="date" id="${pre}-${id}" value="${esc(v)}"></div>`;
@@ -7318,13 +7397,13 @@ function phieuO(pre, o) {   // các ô của phiếu trong hộp Sửa việc
 }
 function phieuDoc(pre) {
   const v = (id) => (($(`#${pre}-${id}`) || {}).value || "").trim().replace(/\s+/g, " ");
-  const o = { so: v("vbso"), ngay: toISO(parseDate(v("vbngay"))), noi: v("vbnoi"), sp: v("spn"), hanTren: toISO(parseDate(v("hantren"))), khan: v("khan"), nv: v("nv"), lk: v("lk"), vlt: "" };
+  const o = { so: v("vbso"), ngay: toISO(parseDate(v("vbngay"))), noi: v("vbnoi"), sp: v("spn"), hanTren: toISO(parseDate(v("hantren"))), khan: v("khan"), nv: v("nv"), lk: v("lk"), vlt: "", lv: v("lv") };
   Object.keys(PHIEU_O).forEach((k) => (o[k] = o[k].slice(0, PHIEU_O[k])));
   if (o.lk && !/^https:\/\/\S+$/i.test(o.lk)) return { o, err: "Đường dẫn hồ sơ phải bắt đầu bằng https:// và không có dấu cách." };
   return ghiPhieu(o).length > 1500 ? { o, err: "Thông tin văn bản đến quá dài, rút gọn lại." } : { o };
 }
 function phieuKhac(a, b) {   // các ô đã đổi, viết thành chữ để ghi vào dòng thời gian
-  const hien = (k, v) => (k === "khan" ? KHAN[v] || "Thường" : k === "ngay" || k === "hanTren" ? fmtD(parseDate(v)) || "trống" : v || "trống");
+  const hien = (k, v) => (k === "lv" ? (v ? `“${lvTen(v)}”` : "tự nhận") : k === "khan" ? KHAN[v] || "Thường" : k === "ngay" || k === "hanTren" ? fmtD(parseDate(v)) || "trống" : v || "trống");
   return Object.keys(PHIEU_TEN).filter((k) => a[k] !== b[k]).map((k) => (k === "lk" ? "đường dẫn hồ sơ" : `${PHIEU_TEN[k]} ${hien(k, a[k])} thành ${hien(k, b[k])}`)).join(", ");
 }
 function vaiTag(r) {   // cạnh tên người làm: việc có người phối hợp, hoặc đây là phần phối hợp
