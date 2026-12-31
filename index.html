@@ -2,7 +2,7 @@
 <html lang="vi" translate="no" spellcheck="false" writingsuggestions="false">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XElp66Sc28OW2HocZQOII2B5lke8dMM1iYkrHOG1418=' 'sha256-QA1+/ySejzBrmTuOEIeOfRDjQc9M4PK1RJiLm7Yslmw=' 'sha256-qsfciybefAl4WH/WHjxIAogQ0iTUT/pX0KqB13ZCH7Y=' https://apis.google.com https://accounts.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://kpi-phong-ktcn.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XElp66Sc28OW2HocZQOII2B5lke8dMM1iYkrHOG1418=' 'sha256-QA1+/ySejzBrmTuOEIeOfRDjQc9M4PK1RJiLm7Yslmw=' 'sha256-/sFukf4jXvXvf9myd47koaIERINSp/aa3/8SZi/8ybg=' https://apis.google.com https://accounts.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://kpi-phong-ktcn.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -9216,7 +9216,7 @@ function hsGhi(r, h, ly, at) {   // đổi hệ số khi duyệt: ghi cho mọi 
 function hsDong(r, p, thayLy) {   // dưới dòng Quy đổi: mức của danh mục và lý do khi khác; Lãnh đạo phòng có nút đổi
   const g = chuTri(r) || r, c = hsRieng(g), ly = c && thayLy ? hsLyDo(g) : "";
   const chu = !c ? "" : c.heso == null ? (ly ? `Căn cứ hệ số: ${ly}` : "") : `${r.ph ? `Cả việc hệ số ${fN(tongHeso(g))}, danh` : "Danh"} mục ghi ${fN(c.heso)}${ly ? `. Lý do: ${ly}` : ""}`;
-  return (chu ? `<small class="hs-d">${esc(chu)}</small>` : "") + (p.kind === "lead" && canSua(p, r) ? ` <button type="button" class="linkish u-link hs-n" data-act="doi-hs" data-k="${esc(r.key)}">Đổi hệ số</button>` : "");
+  return (chu ? `<small class="hs-d">${esc(chu)}</small>` : "") + (p.kind === "lead" && !r.cu && canSua(p, r) ? ` <button type="button" class="linkish u-link hs-n" data-act="doi-hs" data-k="${esc(r.key)}">Đổi hệ số</button>` : "");
 }
 function hsNgan(r) { const g = chuTri(r) || r, c = hsRieng(g); return !c ? "" : c.heso == null ? `hệ số ${fN(tongHeso(g))}, danh mục chưa có` : `hệ số ${fN(tongHeso(g))}, danh mục ${fN(c.heso)}`; }
 function hsKem(l) {   // bảng kê KPI: l có thể là dòng chụp lúc chốt quý, nên chỉ ghi khi hệ số lúc chốt vẫn là hệ số đang có
