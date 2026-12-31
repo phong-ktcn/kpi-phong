@@ -2,7 +2,7 @@
 <html lang="vi" translate="no" spellcheck="false" writingsuggestions="false">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XElp66Sc28OW2HocZQOII2B5lke8dMM1iYkrHOG1418=' 'sha256-IcXr6IrALQLLwM1eMdRDYXqU8RxR+sb4gCoptdMYSsg=' 'sha256-W7IvDn3QkRFVIfJPy8W8wjJL5M6/jqylJhGIeefkd18=' https://apis.google.com https://accounts.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://kpi-phong-ktcn.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XElp66Sc28OW2HocZQOII2B5lke8dMM1iYkrHOG1418=' 'sha256-IcXr6IrALQLLwM1eMdRDYXqU8RxR+sb4gCoptdMYSsg=' 'sha256-gjbe9t6YrVTV5T9TPB2NlFW6cTeVXpd9+qa5HdJc2U4=' https://apis.google.com https://accounts.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://kpi-phong-ktcn.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -9157,9 +9157,11 @@ function webTrangThai() { const el = $("#web-sync"); if (el) { el.textContent = 
 window.addEventListener("online", () => { webTrangThai(); if (WEB.busy) toast("Có mạng lại, đang gửi phần chưa lưu."); }); window.addEventListener("offline", webTrangThai);
 window.addEventListener("beforeunload", (e) => { if (WEB.busy || dangGoDo()) { e.preventDefault(); e.returnValue = ""; } });
 
-/* ---------- Tự đóng phiên: 30 phút không thao tác; máy riêng thì 12 giờ ---------- */
+/* ---------- Tự đóng phiên: 30 phút không thao tác; máy được nhớ thì 30 ngày ---------- */
+const NHO_NGAY = 30;   // số ngày nhớ đăng nhập trên máy riêng
+function nhoMay() { const v = webLs("may-rieng"); return v === "1" || (v === "" && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)); }   // điện thoại mặc định nhớ, máy tính phải tích; bỏ tích thì ghi "0"
 let webLast = Date.now(), webGhi = 0, webNhac = false, webDong = false;
-function webHan() { return (WEB.emu && window.__HAN) || (webLs("may-rieng") ? 12 * 3600e3 : 30 * 60e3); }
+function webHan() { return (WEB.emu && window.__HAN) || (nhoMay() ? NHO_NGAY * 864e5 : 30 * 60e3); }
 function webCham(ngay) { const n = Date.now(); webLast = n; if (ngay || n - webGhi > 5000) { webGhi = n; if (WEB.user) webLs("cham", String(n)); } if (webNhac) { webNhac = false; $("#toast").classList.remove("show"); } }
 function webXet() {
   if (!WEB.user || webDong) return; const con = Math.max(webLast, +webLs("cham") || 0) + webHan() - Date.now();
@@ -9173,7 +9175,7 @@ async function webRa(loai) {   // che màn hình ngay, lưu nốt, ghi nhật k�
   if (webDong) return; webDong = true; const doDang = dangGoDo(); S.dangNhap = false; webGate("dong"); $("#modal-root").innerHTML = ""; $("#view").innerHTML = "";
   const cho = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
   await cho(WEB.pending(), 5000); if (WEB.member && WEB.member.name) await cho(WEB.ghiTruyCap(loai, webMay()), 2500);
-  ["vao", "lech"].forEach((k) => webSs(k, null)); webSs("ly-do", loai === "het-gio" ? (webLs("may-rieng") ? "12 giờ" : "30 phút") : null); webSs("do-dang", loai === "het-gio" && doDang ? "1" : null); webSs("chua-gui", loai === "het-gio" && WEB.busy ? "1" : null); webLs("cham", null);
+  ["vao", "lech"].forEach((k) => webSs(k, null)); webSs("ly-do", loai === "het-gio" ? (nhoMay() ? NHO_NGAY + " ngày" : "30 phút") : null); webSs("do-dang", loai === "het-gio" && doDang ? "1" : null); webSs("chua-gui", loai === "het-gio" && WEB.busy ? "1" : null); webLs("cham", null);
   await cho(WEB.signOut(), 4000); history.replaceState(null, "", location.pathname + location.search); location.reload();
 }
 
@@ -9195,8 +9197,8 @@ function webGate(state, user) {
   const trong = state === "login" && !g.dataset.vanThu && webTrongUngDung(navigator.userAgent, navigator.standalone);
   const body = trong ? `<p>Trang đang mở bên trong một ứng dụng khác, ví dụ Zalo. Google không cho đăng nhập ở đây.</p><p><b>Mở bằng Chrome hoặc Safari:</b> bấm nút dưới để chép địa chỉ, mở Chrome hoặc Safari rồi dán vào ô địa chỉ.</p><button class="btn btn-primary" type="button" data-act="web-chep" data-v="${esc(location.origin + location.pathname)}">Chép địa chỉ trang</button><p class="small" id="wg-chep" role="status"></p><p class="small"><button class="linkish u-link" type="button" data-act="web-van-thu">Vẫn thử đăng nhập tại đây</button></p>` : {
     loading: `<p role="status">Đang tải dữ liệu…</p>`, dong: `<p role="status">Đang đăng xuất…</p>`,
-    login: `${ly ? `<div class="notice"><div class="notice-body small">Phiên trước đã tự đóng vì không thao tác trong ${esc(ly)}. ${webSs("chua-gui") ? "Lúc đó đang mất mạng: thao tác cuối có thể chưa lưu, anh/chị kiểm tra lại." : webSs("do-dang") ? "Phần đang gõ dở trong hộp thoại chưa được lưu; các việc khác đã lưu." : "Dữ liệu đã lưu đầy đủ."}</div></div>` : ""}<p>Đăng nhập bằng tài khoản Google đã đăng ký với Lãnh đạo phòng.</p><button class="btn btn-primary" type="button" data-act="web-login">Đăng nhập bằng Google</button><div class="err" id="wg-err" role="alert"></div>
-      <label class="chk wg-may"><input type="checkbox" id="wg-may" ${webLs("may-rieng") ? "checked" : ""}> Máy riêng của tôi, giữ đăng nhập 12 giờ</label><p class="small">Không đánh dấu trên máy dùng chung: phiên tự đóng sau 30 phút không thao tác hoặc khi đóng thẻ.</p><p class="small wg-mat">Chỉ ghi số hiệu, trích yếu. Không nhập nội dung văn bản mật.</p>`,
+    login: `${ly ? `<div class="notice"><div class="notice-body small">Phiên trước đã tự đóng vì không thao tác trong ${esc(ly)}. ${webSs("chua-gui") ? "Lúc đó đang mất mạng: thao tác cuối có thể chưa lưu, anh/chị kiểm tra lại." : webSs("do-dang") ? "Phần đang gõ dở trong hộp thoại chưa được lưu; các việc khác đã lưu." : "Dữ liệu đã lưu đầy đủ."}</div></div>` : ""}<p>Dùng tài khoản Google đã báo với Lãnh đạo phòng.</p><button class="btn btn-primary" type="button" data-act="web-login">Đăng nhập bằng Google</button><div class="err" id="wg-err" role="alert"></div>
+      <label class="chk wg-may"><input type="checkbox" id="wg-may" ${nhoMay() ? "checked" : ""}> Nhớ máy này ${NHO_NGAY} ngày</label><p class="small">Máy dùng chung thì không đánh dấu.</p><p class="small wg-mat">Không nhập nội dung văn bản mật.</p>`,
     denied: `<p>Tài khoản <b>${em}</b> chưa có trong danh sách cán bộ của phòng. Đề nghị Lãnh đạo phòng thêm email này ở Thiết lập › Người dùng.</p>${ra("Đăng nhập tài khoản khác")}
       <details class="wg-cd"><summary>Tôi là Lãnh đạo phòng, người cài đặt phần mềm</summary><p class="small">Mở Firebase › Firestore › Rules, tìm dòng có <b>isOwner</b>: chữ OWNER_EMAIL phải được thay đúng bằng địa chỉ dưới đây, chữ thường, giữ hai dấu nháy. Sửa xong bấm Publish rồi tải lại trang.</p><p class="wg-em">${em.toLowerCase()}</p><button class="btn btn-sm" type="button" data-act="web-chep" data-v="${em.toLowerCase()}">Chép địa chỉ này</button><p class="small" id="wg-chep" role="status"></p></details>`,
     moved: `<p>Tài khoản <b>${em}</b> đã được đánh dấu chuyển công tác nên không dùng phần mềm được nữa.</p>${ra("Đăng xuất")}`,
@@ -9207,9 +9209,9 @@ function webGate(state, user) {
     config: `<p>Trang chưa được nối với dự án Firebase của phòng (thiếu cấu hình).</p>`
   }[state] || "";
   g.hidden = false; g.innerHTML = `<div class="wg-card" role="dialog" aria-label="Đăng nhập"><div class="wg-unit">${esc(CONFIG.unit)}</div><h1>Giao việc và KPI</h1>${body}</div>`;
-  if (state === "login") WEB.giuPhien(!!webLs("may-rieng")).catch(() => {});
+  if (state === "login") WEB.giuPhien(nhoMay()).catch(() => {});
 }
-document.addEventListener("change", (e) => { if (e.target.id === "wg-may") { webLs("may-rieng", e.target.checked ? "1" : null); WEB.giuPhien(e.target.checked).catch(() => {}); } if (e.target.id === "ws-file") webSetupXem(); if (e.target.name === "ws-kieu") webSetupKieu(); });
+document.addEventListener("change", (e) => { if (e.target.id === "wg-may") { webLs("may-rieng", e.target.checked ? "1" : "0"); WEB.giuPhien(e.target.checked).catch(() => {}); } if (e.target.id === "ws-file") webSetupXem(); if (e.target.name === "ws-kieu") webSetupKieu(); });
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-act]"); if (!b) return;
   if (b.dataset.act === "web-login") { ["ly-do", "do-dang", "chua-gui"].forEach((k) => webSs(k, null)); $("#wg-err").textContent = ""; WEB.signIn().catch((er) => { const el = $("#wg-err"); if (el) el.textContent = webLoiVao(er); }); }
