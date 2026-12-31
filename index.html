@@ -2,7 +2,7 @@
 <html lang="vi" translate="no" spellcheck="false" writingsuggestions="false">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XElp66Sc28OW2HocZQOII2B5lke8dMM1iYkrHOG1418=' 'sha256-IhOglsB6vyBPCXzv2P7uM9zB3TKSz7/KwDGCPKSTl7U=' 'sha256-hOXkPxGziJHLH+rv83LTYep1jv9ecazQ+1mYXK6d8ZI=' https://apis.google.com https://accounts.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://kpi-phong-ktcn.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XElp66Sc28OW2HocZQOII2B5lke8dMM1iYkrHOG1418=' 'sha256-IhOglsB6vyBPCXzv2P7uM9zB3TKSz7/KwDGCPKSTl7U=' 'sha256-DGpys7AzMNpp1Vff5+01i5z5px3HwxVI63OJIpUY0dM=' https://apis.google.com https://accounts.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://kpi-phong-ktcn.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -4764,6 +4764,7 @@ function openDetail(key) {
   if (p.kind === "lead" && !r.ph) them.push(`<button class="btn" type="button" data-act="lap-tu" data-k="${esc(r.key)}">${ic("refresh", "sm")} Đặt lặp lại</button>`);
   if (p.del && !r.ph) them.push(`<button class="btn btn-danger" type="button" data-act="huy" data-k="${esc(r.key)}">${ic("trash", "sm")} Huỷ việc</button>`);
   if (r.cu) acts.length = them.length = 0;   // việc năm trước chỉ để xem
+  if (r.boCu && p.kind === "lead") acts.push(`<button class="btn btn-primary" type="button" data-act="nc-theo" data-k="${esc(r.key)}">${ic("check", "sm")} Theo dõi tiếp</button>`);
   if (p.assign && r.done && r.st !== "review" && !r.ph) (r.cu ? acts : them).push(`<button class="btn" type="button" data-act="nc-tiep" data-k="${esc(r.key)}">${ic("send", "sm")} Giao việc nối tiếp</button>`);
   openModal(`${modalHead("file", r.cu ? `Việc năm ${r.cu}` : "Chi tiết nhiệm vụ", r.cu ? "Nạp từ bảng theo dõi, chỉ để xem, không tính KPI" : "")}
     <div class="modal-b">
@@ -6418,6 +6419,11 @@ function ncTiep(key) {   // giao việc nối tiếp: mở phiếu Giao việc �
   dat("a-title", r.title); if (r.codeId != null && S.catMap[r.codeId]) sgApplyCode(S.catMap[r.codeId].code); else sgRender(); if (pickAllowed().includes(r.person)) S.pick = new Set([r.person]); if (r.vl && $("#a-vl")) $("#a-vl").value = r.vl;
   S.tiepTu = r.key; hanTinh(); trungVe(); nguoiVe(); updQd(); toast("Đã điền theo việc trước. Sửa nội dung, hạn rồi bấm Giao việc.");
 }
+function ncTheo(key) {   // việc năm trước chưa xong mà lúc nạp không chuyển: đưa vào sổ, giữ ngày giao, hạn cũ; sổ được ưu tiên nên dòng để xem tự ẩn
+  const r = findRow(key); if (!r || !r.boCu || perm().kind !== "lead") return; const ly = !r.han ? "Việc này chưa có hạn" : r.codeId == null || !S.catMap[r.codeId] ? "Mã công việc không có trong danh mục" : !pickAllowed().includes(r.person) ? "Người làm không có trong danh sách giao việc" : ""; if (ly) { toast(ly + ". Bấm Giao việc nối tiếp để giao mới."); return; }
+  const g = WEB.namCu().find((x) => x.nam === r.cu && x.ds.some((d) => ncKhoa(x.nam, d.k) === key)), d = g.ds.find((x) => ncKhoa(g.nam, x.k) === key), cols = Array.from({ length: NC }, (_, i) => (d.c[i] == null ? "" : String(d.c[i])));
+  cols[18] = JSON.stringify([{ t: "nhap", by: perm().name, at: nowD().toISOString(), note: `Chuyển tiếp từ năm ${r.cu}${d.ph ? `; phối hợp: ${d.ph}` : ""}` }]); S.overlay.add.push({ key, cols }); commit("Đã đưa việc vào sổ để theo dõi tiếp.");
+}
 /* ---------- Đọc tệp ---------- */
 function ncDoc(txt) {   // {nam, ds: việc cũ, mo: việc chưa xong, loi, mat, la: cột không nạp, tong}
   txt = String(txt || "").replace(/^\uFEFF/, ""); const d1 = txt.split("\n")[0], dem = (c) => d1.split(c).length, tach = [",", ";", "\t"].sort((a, b) => dem(b) - dem(a))[0], R = parseTSV(txt, tach); const o = { nam: 0, ds: [], mo: [], loi: [], mat: 0, la: [], tong: 0, cot: [] };
@@ -7059,7 +7065,7 @@ document.addEventListener("click", (e) => {
   if (a.indexOf("cq-") === 0) { cqAct(a, v); return; }
   if (a.indexOf("lap-") === 0) { lapAct(a, v, t.dataset.w, t, k); return; }
   if (a.indexOf("xv-") === 0) { xvAct(a, v); return; }
-  if (a === "nc-nap") { ncMo(); return; } if (a === "nc-tiep") { ncTiep(k); return; }
+  if (a === "nc-nap") { ncMo(); return; } if (a === "nc-tiep") { ncTiep(k); return; } if (a === "nc-theo") { ncTheo(k); return; }
   if (k && a !== "detail" && ncLa(k)) { toast("Việc năm trước chỉ để xem. Cần làm tiếp thì bấm Giao việc nối tiếp."); return; }
   switch (a) {
     case "close": if (t.classList.contains("x")) dongHop(); else closeModal(); break;
