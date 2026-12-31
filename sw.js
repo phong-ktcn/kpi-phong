@@ -18,6 +18,6 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(caches.open(KHO).then(async (kho) => (await kho.match(GOC)) || fetch(q)));
     e.waitUntil(caches.open(KHO).then(layMoi).then(async (moi) => { if (moi) (await self.clients.matchAll({ type: "window" })).forEach((c) => c.postMessage("ban-moi")); }).catch(() => {})); return;
   }
-  if (!/\/(ma|goi|kieu)\.[0-9a-f]+\.|\/chu\/|\/icon-/.test(u)) return;
+  if (!/\/(ma|goi|kieu)\.[0-9a-f]+\.|\/chu\/|\/doc-anh\/|\/icon-/.test(u)) return;
   e.respondWith(caches.open(KHO).then(async (kho) => { const c = await kho.match(q); if (c) return c; const r = await fetch(q); if (r.ok) kho.put(q, r.clone()); return r; }));
 });
