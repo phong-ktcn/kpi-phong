@@ -10,6 +10,10 @@ async function layMoi(kho) {   // tải trang mới nhất; khác bản đang gi
   return !!cu;
 }
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(KHO).then(layMoi)); });
+self.addEventListener("message", (e) => {   // trang đang mở hỏi có bản mới không: trả tên các tệp của bản mới nhất, trang tự so với tệp mình đang chạy
+  if (e.data !== "kiem-tra" || !e.source) return;
+  e.waitUntil(caches.open(KHO).then(async (kho) => { await layMoi(kho); const r = await kho.match(GOC); if (r) e.source.postMessage({ ban: [...(await r.text()).matchAll(/(?:src|href)="((?:ma|goi|kieu)\.[^"]+)"/g)].map((m) => m[1]).sort().join(" ") }); }).catch(() => {}));
+});
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k !== KHO).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   const q = e.request, u = q.url.split(/[?#]/)[0]; if (q.method !== "GET" || !u.startsWith(GOC)) return;
